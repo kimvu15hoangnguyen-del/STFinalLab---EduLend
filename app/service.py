@@ -42,7 +42,7 @@ class MemoryRepo:
 
     def holding(self):
         """Các phiếu đang giữ thiết bị."""
-        return [x for x in self.loans.values() if x["status"] not in ("CANCELLED", "RETURNED")]
+        return [x for x in self.loans.values() if x["status"] not in ("CANCELLED", "REJECTED", "RETURNED")]
 
 
 class LoanService:
