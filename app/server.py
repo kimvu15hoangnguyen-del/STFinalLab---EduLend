@@ -154,7 +154,10 @@ class Handler(BaseHTTPRequestHandler):
         category = self.query.get("category", "")
         if category not in ("", "COMPUTER", "VIDEO", "AUDIO"):
             raise AppError(422, "Dữ liệu không hợp lệ", {"category": "Nhóm là COMPUTER, VIDEO hoặc AUDIO"})
-        only_available = int(self.query.get("available") or "0") == 1
+        available = self.query.get("available") or "0"
+        if available not in ("0", "1"):
+            raise AppError(422, "Dữ liệu không hợp lệ", {"available": "available là 0 hoặc 1"})
+        only_available = available == "1"
         found = [SERVICE.item(i) for i, item in SERVICE.repo.items.items()
                  if category in ("", item["category"]) and rules.match_name(item["name"], self.query.get("q", ""))]
         if only_available:
