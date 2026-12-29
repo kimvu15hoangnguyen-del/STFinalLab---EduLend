@@ -51,7 +51,7 @@ def parse_date(text):
 
 
 def match_name(name, keyword):
-    return keyword.strip() in name
+    return keyword.strip().casefold() in name.casefold()
 
 
 def loan_errors(data, today):
