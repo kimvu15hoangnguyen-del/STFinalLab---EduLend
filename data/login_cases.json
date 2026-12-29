@@ -1,0 +1,8 @@
+[
+  {"name": "positive_student", "username": "sv01", "status": 200},
+  {"name": "positive_staff", "username": "staff", "status": 200},
+  {"name": "negative_wrong_password", "username": "sv01", "password": "sai", "status": 401},
+  {"name": "negative_unknown_user", "username": "khong_co", "status": 401},
+  {"name": "negative_empty_username", "username": "", "status": 422},
+  {"name": "negative_number_password", "username": "sv01", "password": 123, "status": 422}
+]

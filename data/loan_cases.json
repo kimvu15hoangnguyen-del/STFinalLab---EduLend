@@ -1,0 +1,14 @@
+[
+  {"name": "edge_quantity_1", "changes": {"quantity": 1}, "status": 201},
+  {"name": "edge_quantity_3", "changes": {"quantity": 3}, "status": 201},
+  {"name": "negative_quantity_0", "changes": {"quantity": 0}, "status": 422, "fields": ["quantity"]},
+  {"name": "negative_quantity_4", "changes": {"quantity": 4}, "status": 422, "fields": ["quantity"]},
+  {"name": "negative_quantity_string", "changes": {"quantity": "1"}, "status": 422, "fields": ["quantity"]},
+  {"name": "edge_date_plus_7", "offset": 7, "changes": {}, "status": 201},
+  {"name": "negative_date_past", "offset": -1, "changes": {}, "status": 422, "fields": ["date"]},
+  {"name": "negative_date_plus_8", "offset": 8, "changes": {}, "status": 422, "fields": ["date"]},
+  {"name": "edge_days_14", "changes": {"days": 14}, "status": 201},
+  {"name": "negative_days_15", "changes": {"days": 15}, "status": 422, "fields": ["days"]},
+  {"name": "negative_purpose_9", "changes": {"purpose": "123456789"}, "status": 422, "fields": ["purpose"]},
+  {"name": "negative_all_wrong", "changes": {"quantity": 9, "date": "abc", "days": 0, "purpose": ""}, "status": 422, "fields": ["date", "days", "purpose", "quantity"]}
+]
