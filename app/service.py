@@ -73,7 +73,7 @@ class LoanService:
         if not item["active"]:
             raise AppError(409, "Thiết bị đã ngừng cho mượn")
         held = sum(x["quantity"] for x in self.repo.holding() if x["user"] == user["username"])
-        if held + data["quantity"] >= MAX_ITEMS:
+        if held + data["quantity"] > MAX_ITEMS:
             raise AppError(409, "Mỗi sinh viên giữ tối đa 3 thiết bị")
         if data["quantity"] > item["available"]:
             raise AppError(409, "Không đủ thiết bị")
