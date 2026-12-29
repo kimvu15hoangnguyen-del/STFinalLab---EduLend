@@ -121,9 +121,9 @@ class LoanService:
     def review(self, loan_id, action, email):
         """STAFF duyệt (approve), từ chối (reject), giao (handover), nhận lại (return)."""
         loan = self.loan(loan_id)
+        self.change(loan, action)
         if action in ("approve", "reject"):
             self.notify(loan, action, email)
-        self.change(loan, action)
         if action == "return":
             late_days = (self.now().date() - rules.parse_date(loan["due"])).days
             level = self.repo.items[loan["item_id"]]["level"]
