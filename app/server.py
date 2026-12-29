@@ -69,7 +69,7 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:                      # không lộ traceback cho client
                 self.send_json(500, {"error": "Lỗi máy chủ"})
 
-    do_GET = do_POST = do_PUT = do_PATCH = do_DELETE = handle_any
+    do_GET = do_POST = do_PUT = do_PATCH = do_DELETE = do_OPTIONS = do_HEAD = handle_any
 
     def route(self, path, raw):
         known = False
@@ -109,7 +109,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
-        self.wfile.write(data)
+        if self.command != "HEAD":
+            self.wfile.write(data)
 
     def send_json(self, status, body, headers=()):
         self.reply(status, "application/json; charset=utf-8",
