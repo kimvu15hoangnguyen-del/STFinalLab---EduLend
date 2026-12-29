@@ -174,7 +174,10 @@ class Handler(BaseHTTPRequestHandler):
         return 200, {"items": items, "total": len(items)}
 
     def loan_get(self, loan_id):
-        return 200, SERVICE.loan(loan_id)
+        loan = SERVICE.loan(loan_id)
+        if self.user["role"] != "STAFF" and loan["user"] != self.user["username"]:
+            raise AppError(403, "Không phải phiếu mượn của bạn")
+        return 200, loan
 
     def loan_cancel(self, loan_id):
         return 200, SERVICE.cancel(self.user, loan_id)
