@@ -85,7 +85,7 @@ class Handler(BaseHTTPRequestHandler):
             if role in ("STUDENT", "STAFF") and self.user["role"] != role:
                 raise AppError(403, "Không có quyền thực hiện")
             self.body = self.read_json(raw)
-            return action(self, *(int(g) if g.isdigit() else g for g in match.groups()))
+            return action(self, *(int(g) if g.isdigit() and len(g) <= 18 else g for g in match.groups()))
         raise AppError(405 if known else 404, "Phương thức không hỗ trợ" if known else "Không tìm thấy")
 
     def read_json(self, raw):
@@ -93,7 +93,7 @@ class Handler(BaseHTTPRequestHandler):
             return {}
         try:
             body = json.loads(raw)
-        except ValueError:
+        except (ValueError, RecursionError):
             raise AppError(400, "JSON không hợp lệ")
         if not isinstance(body, dict):
             raise AppError(400, "Body phải là object")
