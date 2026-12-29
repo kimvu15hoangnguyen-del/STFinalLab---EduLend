@@ -1,7 +1,7 @@
 # STFinalLab – EduLend
 
 Kiểm thử web mượn thiết bị EduLend: unit, API, UI (Playwright + POM, Selenium), 12/12 requirement.
-Sinh viên: Mai Nguyen Ngoc Duy – 21110275.
+Sinh viên: 20110048_NguyenBuiMinhHoang.
 
 ## Chạy (Windows)
 
