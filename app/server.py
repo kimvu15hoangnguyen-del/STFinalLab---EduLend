@@ -69,7 +69,7 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:                      # không lộ traceback cho client
                 self.send_json(500, {"error": "Lỗi máy chủ"})
 
-    do_GET = do_POST = do_PUT = do_PATCH = do_DELETE = handle_any
+    do_GET = do_POST = do_PUT = do_PATCH = do_DELETE = do_OPTIONS = do_HEAD = handle_any
 
     def route(self, path, raw):
         known = False
@@ -85,7 +85,7 @@ class Handler(BaseHTTPRequestHandler):
             if role in ("STUDENT", "STAFF") and self.user["role"] != role:
                 raise AppError(403, "Không có quyền thực hiện")
             self.body = self.read_json(raw)
-            return action(self, *(int(g) if g.isdigit() else g for g in match.groups()))
+            return action(self, *(int(g) if g.isdigit() and len(g) <= 18 else g for g in match.groups()))
         raise AppError(405 if known else 404, "Phương thức không hỗ trợ" if known else "Không tìm thấy")
 
     def read_json(self, raw):
@@ -93,7 +93,7 @@ class Handler(BaseHTTPRequestHandler):
             return {}
         try:
             body = json.loads(raw)
-        except ValueError:
+        except (ValueError, RecursionError):
             raise AppError(400, "JSON không hợp lệ")
         if not isinstance(body, dict):
             raise AppError(400, "Body phải là object")
@@ -109,7 +109,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
-        self.wfile.write(data)
+        if self.command != "HEAD":
+            self.wfile.write(data)
 
     def send_json(self, status, body, headers=()):
         self.reply(status, "application/json; charset=utf-8",
@@ -154,7 +155,10 @@ class Handler(BaseHTTPRequestHandler):
         category = self.query.get("category", "")
         if category not in ("", "COMPUTER", "VIDEO", "AUDIO"):
             raise AppError(422, "Dữ liệu không hợp lệ", {"category": "Nhóm là COMPUTER, VIDEO hoặc AUDIO"})
-        only_available = int(self.query.get("available") or "0") == 1
+        available = self.query.get("available") or "0"
+        if available not in ("0", "1"):
+            raise AppError(422, "Dữ liệu không hợp lệ", {"available": "available là 0 hoặc 1"})
+        only_available = available == "1"
         found = [SERVICE.item(i) for i, item in SERVICE.repo.items.items()
                  if category in ("", item["category"]) and rules.match_name(item["name"], self.query.get("q", ""))]
         if only_available:
@@ -174,7 +178,10 @@ class Handler(BaseHTTPRequestHandler):
         return 200, {"items": items, "total": len(items)}
 
     def loan_get(self, loan_id):
-        return 200, SERVICE.loan(loan_id)
+        loan = SERVICE.loan(loan_id)
+        if self.user["role"] != "STAFF" and loan["user"] != self.user["username"]:
+            raise AppError(403, "Không phải phiếu mượn của bạn")
+        return 200, loan
 
     def loan_cancel(self, loan_id):
         return 200, SERVICE.cancel(self.user, loan_id)

@@ -35,7 +35,7 @@ def late_fee(level, quantity, late_days, is_club):
         late_days -= 1                                # câu lạc bộ được miễn ngày trễ đầu tiên
     if late_days <= 0:
         return 0
-    return min(late_days * LATE_PRICE[level], MAX_LATE_FEE) * quantity
+    return min(late_days * LATE_PRICE[level] * quantity, MAX_LATE_FEE)
 
 
 def next_status(status, action):
@@ -51,7 +51,7 @@ def parse_date(text):
 
 
 def match_name(name, keyword):
-    return keyword.strip() in name
+    return keyword.strip().casefold() in name.casefold()
 
 
 def loan_errors(data, today):
